@@ -1,0 +1,128 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* stand-in for the 0/1 item-response file read from the author's local path:
+5             30 respondents x 100 items, with item difficulty varying from item to item */
+6          data test1_raw;
+7            array V(100) V1-V100;
+8            do r = 1 to 30;
+9              do j = 1 to 100;
+10               V(j) = (mod(r * 7 + j * 13, 100) < (j * 0.97 + 1));
+11             end;
+12             output;
+13           end;
+14           drop r j;
+15         run;
+NOTE: DATA WORK.TEST1_RAW
+
+
+NOTE: The data set WORK.TEST1_RAW has 30 observations and 100 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+16
+17         data test1;
+18         set test1_raw;
+19         run;
+NOTE: DATA WORK.TEST1
+
+
+NOTE: There were 30 observations read from the data set WORK.TEST1_RAW.
+NOTE: The data set WORK.TEST1 has 30 observations and 100 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+20
+21         data sum;
+22         set test1 end=end nobs=nobs;
+23         array orig(100) V1-V100;
+24         array sums (100) sum1-sum100;
+25         do i = 1 to 100;
+26         sums(i) + orig(i);
+27         end;
+28         if end then do;
+29         do j = 1 to 100;
+30         Item=vname (orig(j));
+31         ItemDifficultyIndex=sums(j)/nobs;
+32         sum=sums(j);
+33         output;
+34         end;
+35         end;
+36         drop i j sum1-sum100;
+37         data sum;
+NOTE: DATA WORK.SUM
+
+
+NOTE: There were 30 observations read from the data set WORK.TEST1.
+NOTE: The data set WORK.SUM has 100 observations and 103 variables.
+NOTE: DATA elapsed:
+  wall  0.01 seconds
+  cpu   0.01 seconds
+38         set sum;
+39
+40         * Difficulty indices of the items comprising the universal standards;
+41         * 30% & 70% threshold works here;
+42
+43         if ItemDifficultyIndex ge .70 then Level='+';
+44         if ItemDifficultyIndex lt .30 then Level='-';
+45
+46         title "Item Difficulty (Easiness/Popularity/Prevalence) Indexes";
+47         title3 "Analysis for All Items";
+48         title5 "+ = Easy Item - = Difficult Item";
+49         proc print;
+NOTE: DATA WORK.SUM
+
+
+NOTE: There were 100 observations read from the data set WORK.SUM.
+NOTE: The data set WORK.SUM has 100 observations and 104 variables.
+NOTE: DATA elapsed:
+  wall  0.01 seconds
+  cpu   0.01 seconds
+50         var Item ItemDifficultyIndex Level;
+51         run;
+NOTE: PROC PRINT data=WORK.SUM
+
+
+NOTE: There were 100 observations read from the data set WORK.SUM.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+52         title;
+53         proc means Data=sum n mean std min max maxdec=2 fw=5;
+54         title "Analysis for All Items";
+55         var ItemDifficultyIndex;
+56         run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+57         data sum;
+58         set sum;
+59         if Level = ' ';
+60         title "Item Difficulty (Easiness/Popularity/Prevalence) Indexes";
+61         title3 "Analysis for Retained Items";
+62         proc print;
+NOTE: DATA WORK.SUM
+
+
+NOTE: There were 100 observations read from the data set WORK.SUM.
+NOTE: The data set WORK.SUM has 40 observations and 104 variables.
+NOTE: DATA elapsed:
+  wall  0.01 seconds
+  cpu   0.01 seconds
+63         var Item ItemDifficultyIndex;
+64         run;
+NOTE: PROC PRINT data=WORK.SUM
+
+
+NOTE: There were 40 observations read from the data set WORK.SUM.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+65         title;
+66         proc means Data=sum n mean std min max maxdec=2 fw=5;
+67         title3 "Analvsis for Retained Items";
+68         var ItemDifficultyIndex;
+69         run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+70         title;

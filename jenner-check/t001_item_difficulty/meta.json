@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_item_difficulty",
+  "source_file": "SAS Difficulty Analysis.sas",
+  "source_blob_sha": "e49b8bc14d5298ad346a8493b0360b84b0d431de",
+  "source_commit": "539fe6aef087b5a759aade80cd076266cdea5722",
+  "notes": "Item difficulty index script; the only edit is the input path (set '/home/.../test1.sas7bdat' -> set test1_raw), with a 30-respondent x 100-item 0/1 stand-in built in autoexec.sas."
+}
